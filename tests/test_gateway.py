@@ -143,3 +143,21 @@ async def test_anthropic_temperature_is_clamped() -> None:
         pass
     kwargs = gw._anthropic.messages.create.await_args.kwargs
     assert kwargs["temperature"] == 1.0
+
+
+async def test_anthropic_sdk_without_temperature_param_still_streams() -> None:
+    """Newer SDKs reject `temperature` with a TypeError; the gateway must retry without it."""
+
+    async def create(**kwargs):
+        if "temperature" in kwargs:
+            raise TypeError("AsyncMessages.create() got an unexpected keyword argument 'temperature'")
+        return _anthropic_stream()
+
+    gw = UnifiedLLMGateway(
+        anthropic_client=SimpleNamespace(messages=SimpleNamespace(create=AsyncMock(side_effect=create)))
+    )
+    chunks = await collect(gw, "hello", "claude-haiku-4-5")
+
+    assert "".join(c.delta_text for c in chunks) == EXPECTED
+    assert chunks[-1].is_final
+    assert "temperature" not in gw._anthropic.messages.create.await_args.kwargs

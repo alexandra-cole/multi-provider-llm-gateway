@@ -210,13 +210,23 @@ class UnifiedLLMGateway:
     async def _anthropic_deltas(
         self, client: Any, prompt: str, model: str, temperature: float, max_tokens: int, state: _RunState
     ) -> AsyncIterator[str]:
-        response = await client.messages.create(
+        kwargs: dict[str, Any] = dict(
             model=model,
             max_tokens=max_tokens,
-            temperature=min(max(temperature, 0.0), 1.0),  # Anthropic accepts 0..1, OpenAI 0..2
             messages=[{"role": "user", "content": prompt}],
             stream=True,
         )
+        try:
+            response = await client.messages.create(
+                **kwargs, temperature=min(max(temperature, 0.0), 1.0)  # Anthropic accepts 0..1, OpenAI 0..2
+            )
+        except TypeError as exc:
+            # Some SDK versions no longer accept `temperature` on create(). The TypeError is raised
+            # client-side before any network call, so it is safe to retry without it.
+            if "temperature" not in str(exc):
+                raise
+            logger.debug("anthropic SDK rejected temperature; retrying without it")
+            response = await client.messages.create(**kwargs)
         async for event in response:
             etype = event.type
             if etype == "message_start":

@@ -121,7 +121,7 @@ def main() -> None:
         value="Explain in three sentences why streaming responses matter for LLM apps.",
         height=120,
     )
-    go = st.button("Generate", type="primary", use_container_width=True)
+    go = st.button("Generate", type="primary", width="stretch")
     output_ph = st.empty()
 
     if go:
@@ -161,7 +161,7 @@ def main() -> None:
 
     if st.session_state.runs:
         st.subheader("Run history")
-        st.dataframe(st.session_state.runs, use_container_width=True, hide_index=True)
+        st.dataframe(st.session_state.runs, width="stretch", hide_index=True)
         with st.expander("Pricing table (USD per 1M tokens)"):
             st.table(
                 [
