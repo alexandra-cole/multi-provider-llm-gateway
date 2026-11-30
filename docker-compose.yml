@@ -1,0 +1,8 @@
+services:
+  gateway:
+    build: .
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env          # keys are injected at runtime, never baked into the image
+    restart: unless-stopped
