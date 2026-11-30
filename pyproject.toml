@@ -1,6 +1,7 @@
 [project]
 name = "multi-provider-llm-gateway"
 version = "0.1.0"
+authors = [{ name = "Alexandra Cole" }]
 description = "Unified async streaming gateway for OpenAI and Anthropic with live token/cost telemetry"
 readme = "README.md"
 requires-python = ">=3.11"

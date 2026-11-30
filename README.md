@@ -3,6 +3,8 @@
 A unified, **async streaming** gateway over OpenAI and Anthropic with a Streamlit UI and live
 telemetry: time-to-first-token, tokens/second, token counts, and USD cost accurate to 1e-8.
 
+**Author:** Alexandra Cole
+
 ## 1. Project overview & architecture
 
 ```mermaid

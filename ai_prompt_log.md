@@ -110,3 +110,13 @@ A logging filter applies the same redaction to every record from the gateway log
 | Item 5: sub-cent precision | `test_cost_is_exact_to_micro_cents` |
 | Item 7: key safety | `test_4_*`, `test_5_*`, `test_provider_errors_map_to_typed_exceptions` |
 | Item 8: temperature | `test_anthropic_temperature_is_clamped` |
+
+## 5. My contributions
+
+- Set up the environment (uv, dependencies, API keys, `.env` handling) and published the repo to GitHub.
+- Ran the test suite against the real libraries. This surfaced a missing `httpx` dependency, which I added.
+- Tested the app live against OpenAI and Anthropic. Live testing found an Anthropic SDK incompatibility
+  (`temperature` rejected with a TypeError) that the mocked tests could not catch, so the gateway now retries
+  without it and a regression test covers it.
+- Verified the invalid-key demo, error handling, and that `.env` stays out of version control.
+- Recorded and narrated the video walkthrough.
